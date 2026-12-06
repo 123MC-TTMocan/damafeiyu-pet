@@ -1,0 +1,253 @@
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>大肥鱼 · 设置</title>
+<hta:application id="app" applicationname="大肥鱼设置" border="thin" caption="yes"
+  maximizebutton="no" minimizebutton="yes" scroll="no" selection="no"
+  innerwidth="520" innerheight="700" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#eaf6f8;overflow:hidden;
+  background:#04121f;
+  filter:progid:DXImageTransform.Microsoft.Gradient(startColorStr=#072434,endColorStr=#04121f,GradientType=0)}
+.wrap{padding:16px 18px 10px;height:100%}
+.head{display:block;margin-bottom:12px}
+.whale{float:left;width:42px;height:42px;line-height:42px;text-align:center;font-size:22px;margin-right:11px;
+  background:#0e2f3f;border:1px solid #1e5468;border-radius:12px}
+.head b{display:block;font-size:16px;letter-spacing:.5px;padding-top:2px}
+.head span{display:block;font-size:11.5px;color:#8fb0bd;margin-top:3px}
+.card{background:#0a2432;border:1px solid #1a4a5c;border-radius:14px;padding:13px 15px 12px}
+.step{font-size:12.5px;color:#a8c6d2;line-height:1.5;margin-bottom:7px}
+.step a{color:#6fe0d2;text-decoration:none;border-bottom:1px solid #2b7f74}
+.lbl{font-size:12px;color:#9fc0cc;margin:11px 0 5px}
+.lbl b{color:#6fe0d2;font-family:Consolas,monospace}
+.keyrow{display:block}
+input.key{width:100%;height:38px;line-height:38px;padding:0 12px;font-size:13px;
+  font-family:Consolas,"Microsoft YaHei",monospace;color:#eaf6f8;
+  background:#051823;border:1px solid #1e5468;border-radius:9px;outline:none}
+input.key:focus{border-color:#4fd1c5;background:#07202c}
+.mini{height:26px;line-height:24px;padding:0 10px;margin-top:5px;font-size:11.5px;cursor:pointer;
+  border:1px solid #1e5468;border-radius:7px;background:#0e2f3f;color:#8fb0bd;
+  font-family:"Microsoft YaHei",sans-serif}
+.mini:active{position:relative;top:1px}
+.msg{margin-top:12px;font-size:12.5px;line-height:1.6;color:#8fb0bd;min-height:36px;
+  padding:9px 11px;background:#051823;border-radius:9px;border-left:3px solid #1e5468}
+.msg.ok{color:#8fe9dc;border-left-color:#33a99e}
+.msg.bad{color:#f0b0b0;border-left-color:#a85c5c}
+.msg.wait{color:#d8d0a0;border-left-color:#a89a5c}
+.btnSave{width:100%;height:40px;line-height:38px;margin-top:12px;font-size:14px;cursor:pointer;
+  border:none;border-radius:9px;background:#33a99e;color:#032028;font-weight:bold;
+  font-family:"Microsoft YaHei",sans-serif}
+.btnSave:active{position:relative;top:1px}
+.foot{margin-top:10px;font-size:11.5px;color:#6d8d9b;line-height:1.7}
+</style>
+<script language="JScript">
+var ZHIPU_BASE = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
+var DEFAULT_MODEL1 = "glm-4-flash-250414";
+var DEFAULT_MODEL2 = "glm-4.7-flash";
+var PAGE_URL = "https://bigmodel.cn/usercenter/apikeys";
+
+function $(id){ return document.getElementById(id); }
+
+function setMsg(t, cls){
+  var m = $("msg");
+  m.className = "msg" + (cls ? " " + cls : "");
+  m.innerHTML = t;
+}
+
+function iniPath(){
+  var raw = String(document.location.href);
+  raw = raw.replace(/^file:\/\/\//i, "");
+  if (raw.indexOf("file:") === 0) raw = raw.substring(5);
+  var p = decodeURIComponent(raw).replace(/\//g, "\\");
+  var fso = new ActiveXObject("Scripting.FileSystemObject");
+  return fso.GetParentFolderName(p) + "\\config.ini";
+}
+
+function readText(p){
+  var s = new ActiveXObject("ADODB.Stream");
+  s.Type = 2; s.Charset = "utf-8"; s.Open();
+  s.LoadFromFile(p);
+  var t = s.ReadText();
+  s.Close();
+  return String(t).replace(/^\uFEFF/, "");
+}
+
+function writeText(p, t){
+  var s = new ActiveXObject("ADODB.Stream");
+  s.Type = 2; s.Charset = "utf-8"; s.Open();
+  s.WriteText(t);
+  s.SaveToFile(p, 2);
+  s.Close();
+}
+
+function init(){
+  try {
+    var p = iniPath();
+    var fso = new ActiveXObject("Scripting.FileSystemObject");
+    var has1 = false, has2 = false;
+    if (fso.FileExists(p)) {
+      var t = readText(p);
+      var lines = t.split(/\r?\n/);
+      for (var i = 0; i < lines.length; i++) {
+        var m = lines[i].match(/^\s*(api_key|api_key2|model|model2)\s*=\s*(.*)$/);
+        if (m) {
+          var v = m[2].replace(/^\s+/, "").replace(/\s+$/, "");
+          if (m[1] == "api_key" && v) { $("key1").value = v; has1 = true; }
+          if (m[1] == "api_key2" && v) { $("key2").value = v; has2 = true; }
+          if (m[1] == "model" && v) { $("model1").value = v; }
+          if (m[1] == "model2" && v) { $("model2").value = v; }
+        }
+      }
+    }
+    if (!$("model1").value) $("model1").value = DEFAULT_MODEL1;
+    if (!$("model2").value) $("model2").value = DEFAULT_MODEL2;
+    if (has1 && has2) setMsg("两套 Key 都在里面。想改哪个就改，改完点保存。", "");
+    else if (has1) setMsg("第一套已经填好了。想再挂一把，就填第二套；不填也行。", "");
+    else setMsg("还没填 Key。粘上，点「试一下」，通了再保存。", "");
+  } catch (e) {
+    setMsg("读配置出问题：" + e.message, "bad");
+  }
+}
+
+function openSite(){
+  try {
+    var sh = new ActiveXObject("WScript.Shell");
+    sh.Run(PAGE_URL, 1, false);
+  } catch (e) {
+    alert("请手动打开 " + PAGE_URL);
+  }
+}
+
+function getKey(n){
+  var v = (n == 1 ? $("key1").value : $("key2").value);
+  return v.replace(/^\s+/, "").replace(/\s+$/, "");
+}
+
+function getModel(n){
+  var v = (n == 1 ? $("model1").value : $("model2").value);
+  v = v.replace(/^\s+/, "").replace(/\s+$/, "");
+  if (!v) v = (n == 1 ? DEFAULT_MODEL1 : DEFAULT_MODEL2);
+  return v;
+}
+
+function postTest(key, model){
+  var x;
+  try { x = new ActiveXObject("MSXML2.ServerXMLHTTP.6.0"); }
+  catch (e1) {
+    try { x = new ActiveXObject("MSXML2.ServerXMLHTTP.3.0"); }
+    catch (e2) { x = new ActiveXObject("WinHttp.WinHttpRequest.5.1"); }
+  }
+  try { x.setTimeouts(6000, 6000, 12000, 12000); } catch (e3) {}
+  x.open("POST", ZHIPU_BASE, false);
+  x.setRequestHeader("Content-Type", "application/json");
+  x.setRequestHeader("Authorization", "Bearer " + key);
+  var body = '{"model":"' + model + '","messages":[{"role":"user","content":"reply: ok"}],"max_tokens":16}';
+  x.send(body);
+  return x;
+}
+
+function doTest(n){
+  var key = getKey(n);
+  var model = getModel(n);
+  if (!key) { setMsg("第 " + n + " 套还空着，先粘 Key。", "bad"); return; }
+  setMsg("正在用 " + model + " 试……", "wait");
+  try {
+    var x = postTest(key, model);
+    if (x.status === 200) {
+      if (String(x.responseText).indexOf("choices") >= 0)
+        setMsg("第 " + n + " 套连上了 ✓ 这把能用。记得点保存。", "ok");
+      else
+        setMsg("第 " + n + " 套回了 200 但内容不对：" + String(x.responseText).substring(0, 70), "bad");
+    } else if (x.status === 401) {
+      setMsg("第 " + n + " 套的 Key 不对（401）：没复制全，或者这个 Key 被删了。", "bad");
+    } else if (x.status === 429) {
+      setMsg("第 " + n + " 套 Key 是好的，但模型现在人太多（429）。等几分钟再试，或者切另一套。", "wait");
+    } else {
+      setMsg("第 " + n + " 套没连上：" + x.status + " " + String(x.responseText).substring(0, 80), "bad");
+    }
+  } catch (e) {
+    setMsg("第 " + n + " 套请求失败：" + e.message + "（先看是不是断网）", "bad");
+  }
+}
+
+function doSave(){
+  var k1 = getKey(1);
+  var k2 = getKey(2);
+  if (!k1 && !k2) { setMsg("两套都是空的，没什么可存。", "bad"); return; }
+  try {
+    var p = iniPath();
+    var fso = new ActiveXObject("Scripting.FileSystemObject");
+    var t = "";
+    if (fso.FileExists(p)) t = readText(p);
+    if (t === "") t = "# 大肥鱼 · 对话模型配置\r\n";
+
+    var want = { model: getModel(1), model2: getModel(2) };
+    if (k1) want.api_key = k1;
+    if (k2) want.api_key2 = k2;
+
+    var keys = ["api_key", "api_key2", "base_url", "model", "model2"];
+    var got = {};
+    for (var c = 0; c < keys.length; c++) got[keys[c]] = false;
+    var lines = t.split(/\r?\n/);
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i];
+      var m = l.match(/^\s*(api_key2|api_key|base_url|model2|model)\s*=/);
+      if (m) {
+        if (typeof want[m[1]] != "undefined") out.push(m[1] + "=" + want[m[1]]);
+        else out.push(l);
+        got[m[1]] = true;
+      } else {
+        out.push(l);
+      }
+    }
+    for (var c2 = 0; c2 < keys.length; c2++) {
+      var kk = keys[c2];
+      if (!got[kk]) {
+        if (typeof want[kk] != "undefined") out.push(kk + "=" + want[kk]);
+        else if (kk == "base_url") out.push(kk + "=" + ZHIPU_BASE);
+      }
+    }
+    writeText(p, out.join("\r\n") + "\r\n");
+    setMsg("存好了 ✓<br>重开一次大肥鱼生效；右键 →「用哪套 Key」随时切。", "ok");
+  } catch (e3) {
+    setMsg("写配置失败：" + e3.message + "（先把大肥鱼关掉再存）", "bad");
+  }
+}
+</script>
+</head>
+<body onload="init()">
+<div class="wrap">
+  <div class="head">
+    <div class="whale">🐳</div>
+    <b>大肥鱼 · 设置</b>
+    <span>Key 和模型都自己填，想用哪个填哪个</span>
+    <div style="clear:both"></div>
+  </div>
+
+  <div class="card">
+    <div class="step">① 去智谱拿 Key：<a href="#" onclick="openSite();return false;">打开 bigmodel.cn</a></div>
+    <div class="step">② 左边「API Keys」→ 新建 → 点行尾的复制，把整串拿下来</div>
+
+    <div class="lbl">第一套 · Key</div>
+    <input id="key1" class="key" type="text" spellcheck="false" placeholder="把 Key 粘这里">
+    <div class="lbl">第一套 · 模型名</div>
+    <input id="model1" class="key" type="text" spellcheck="false" placeholder="glm-4-flash-250414">
+    <button class="mini" onclick="doTest(1)">试一下</button>
+
+    <div class="lbl">第二套 · Key（不想再挂一把就空着）</div>
+    <input id="key2" class="key" type="text" spellcheck="false" placeholder="可留空">
+    <div class="lbl">第二套 · 模型名</div>
+    <input id="model2" class="key" type="text" spellcheck="false" placeholder="glm-4.7-flash">
+    <button class="mini" onclick="doTest(2)">试一下</button>
+
+    <button class="btnSave" onclick="doSave()">保存</button>
+    <div id="msg" class="msg">正在读配置……</div>
+  </div>
+
+  <div class="foot">保存后重开一次大肥鱼。之后右键 →「用哪套 Key」随时切换。<br>问“你是谁”，她答“我是大肥鱼”。</div>
+</div>
+</body>
+</html>

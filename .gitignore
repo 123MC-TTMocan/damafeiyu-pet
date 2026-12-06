@@ -1,0 +1,17 @@
+# === 本地运行数据（每台机器各存各的）===
+affection.txt
+farm.txt
+memory.txt
+memory/
+debug.log
+
+# === 本地配置（含 API Key，绝不外泄）===
+config.ini
+
+# === 编译中间产物 ===
+obj/
+bin/
+*.obj
+*.pdb
+*.ilk
+*.log
