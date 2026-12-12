@@ -1076,7 +1076,7 @@ class ChatWindow : Form
 
         if (!eng.HasKey)
         {
-            AppendSys("提示：还没配置 API Key。去 D:\\桌宠\\大肥鱼桌宠\\config.ini 的 api_key 填上，我就能真接上模型了；现在先用本地模式回你。");
+            AppendSys("提示：还没配置 API Key。打开程序目录下的 config.ini，把 api_key= 后面填上你的 Key，我就能真接上模型了；现在先用本地模式回你。\r\n配置文件位置：" + Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.ini"));
         }
     }
 
@@ -1450,7 +1450,18 @@ class SettingsForm : Form
 // ---------------------------------------------------------------- 本地语音识别（Whisper，免费，准）
 static class WhisperAsr
 {
-    public const string Dir = @"D:\DFYASR";
+    static string _dir;
+    // 优先用 exe 同目录下的 DFYASR 文件夹；没有时兼容老用户的 D:\DFYASR
+    public static string Dir
+    {
+        get
+        {
+            if (_dir != null) return _dir;
+            string local = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "DFYASR");
+            _dir = (Directory.Exists(local) || !Directory.Exists(@"D:\DFYASR")) ? local : @"D:\DFYASR";
+            return _dir;
+        }
+    }
 
     public static string ExePath { get { return Dir + @"\whisper-cli.exe"; } }
     public static string ModelPath { get { return Dir + @"\ggml-base.bin"; } }

@@ -794,9 +794,9 @@ class PetForm : Form
 
     // ---------- 联网查更新：每次打开问一下下载页有没有新版本 ----------
     // ---- 作者的馈赠：内置一把作者的 key，领了就直接切过来用 ----
-    static readonly string AUTHOR_KEY = Sec.Dec("XVZNSwRSAwcUTgNQUhpOAFFRVElKVlVUGxxRUgIPFUwZIFYSQVVJREJFDnUnPAh+UA==");
+    static readonly string AUTHOR_KEY = "";   // 已移除内置 Key：为安全起见不再随程序分发任何 Key
     const string AUTHOR_BASE = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
-    const string AUTHOR_MODEL = "glm-4-flash-250414";
+    const string AUTHOR_MODEL = "glm-4.7-flash";
     // 作者本人的电脑：用 MachineGuid 的散列认，改电脑名冒充不了
     const string AUTHOR_PC = "a0ddc4cf2fd59579";    const string APP_VERSION = "1.1.3";
     const string UPDATE_URL = "https://4kvsxc3ykepjj.doubao.link/app/app_17k04kxaeks";
@@ -1126,6 +1126,9 @@ class PetForm : Form
     }
     void UseAuthorGift()
     {
+        // 内置 Key 已下线：不再随程序分发作者的 Key
+        Say("内置 Key 已停用。去 bigmodel.cn 免费申请一个 Key，填到 config.ini 的 api_key= 后面就能用啦", 6000);
+        return;
         if (IsAuthorPc())
         {
             WriteGiftKey();
@@ -1535,7 +1538,7 @@ class PetForm : Form
     {
         if (!WhisperAsr.Ready)
         {
-            Say("语音模型没找到，看看 D:\\DFYASR 还在不在", 3600);
+            Say("语音模型没找到，看看 " + WhisperAsr.Dir + " 里有没有 whisper-cli.exe 和 ggml-base.bin", 3600);
             return;
         }
         hidCalling = true;
