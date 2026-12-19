@@ -534,6 +534,9 @@ class PetForm : Form
             tAff.Click += delegate { Say("我跟你 " + aff + " 分，算是「" + AffLevelName() + "」了", 3800); };
             tm.Items.Add(tAff);
 
+            ToolStripMenuItem tFind = new ToolStripMenuItem("找文件");
+            tFind.Click += delegate { new FileFinderForm(petDir).Show(); };
+            tm.Items.Add(tFind);
             ToolStripMenuItem tMem = new ToolStripMenuItem("她记得啥");
             tMem.Click += delegate { OpenMemory(); };
             tm.Items.Add(tMem);
